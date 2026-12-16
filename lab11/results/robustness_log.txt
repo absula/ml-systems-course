@@ -1,0 +1,54 @@
+device mps, train (55000, 1, 28, 28), test (10000, 1, 28, 28), torch 2.3.1
+
+== training: standard vs adversarial (same SmallCNN, same recipe) ==
+  standard epoch  1  train loss 0.5401
+  standard epoch  2  train loss 0.3489
+  standard epoch  3  train loss 0.2974
+  standard epoch  4  train loss 0.2683
+  standard epoch  5  train loss 0.2436
+  standard epoch  6  train loss 0.2242
+  standard epoch  7  train loss 0.2096
+  standard epoch  8  train loss 0.1973
+  standard epoch  9  train loss 0.1883
+  standard epoch 10  train loss 0.1830
+  adversarial epoch  1  train loss 0.6537
+  adversarial epoch  2  train loss 0.4790
+  adversarial epoch  3  train loss 0.4305
+  adversarial epoch  4  train loss 0.4077
+  adversarial epoch  5  train loss 0.3864
+  adversarial epoch  6  train loss 0.3721
+  adversarial epoch  7  train loss 0.3586
+  adversarial epoch  8  train loss 0.3481
+  adversarial epoch  9  train loss 0.3410
+  adversarial epoch 10  train loss 0.3352
+train time: standard 25.5 s, adversarial 38.6 s (1.52x)
+
+== task 1: corruptions ==
+[Lab 7 student (deployed)] noise 0.0:0.9091  0.05:0.8926  0.1:0.8252  0.2:0.5320
+[Lab 7 student (deployed)] blur  0:0.9091  1:0.8326  2:0.5702
+[Lab 7 student (deployed)] bright 0.5:0.8542  0.75:0.8981  1.0:0.9091  1.25:0.9050  1.5:0.9006
+[Lab 7 BigCNN baseline] noise 0.0:0.9332  0.05:0.9037  0.1:0.8427  0.2:0.5228
+[Lab 7 BigCNN baseline] blur  0:0.9332  1:0.8793  2:0.5920
+[Lab 7 BigCNN baseline] bright 0.5:0.8741  0.75:0.9211  1.0:0.9332  1.25:0.9243  1.5:0.9130
+[SmallCNN standard] noise 0.0:0.9083  0.05:0.8950  0.1:0.8465  0.2:0.6681
+[SmallCNN standard] blur  0:0.9083  1:0.8362  2:0.6093
+[SmallCNN standard] bright 0.5:0.8618  0.75:0.9023  1.0:0.9083  1.25:0.9025  1.5:0.8982
+[SmallCNN adversarial] noise 0.0:0.8954  0.05:0.8929  0.1:0.8875  0.2:0.7981
+[SmallCNN adversarial] blur  0:0.8954  1:0.8421  2:0.6470
+[SmallCNN adversarial] bright 0.5:0.8552  0.75:0.8918  1.0:0.8954  1.25:0.8958  1.5:0.8931
+
+== task 2: FGSM ==
+[Lab 7 student (deployed)] clean 0.9091  FGSM 0.0:0.9091  0.01:0.8132  0.02:0.6912  0.05:0.4075  0.1:0.1857
+[Lab 7 BigCNN baseline] clean 0.9332  FGSM 0.0:0.9332  0.01:0.8037  0.02:0.6585  0.05:0.3773  0.1:0.1538
+[SmallCNN standard] clean 0.9083  FGSM 0.0:0.9083  0.01:0.8170  0.02:0.7041  0.05:0.4127  0.1:0.1650  PGD-10 0.03:0.5075  0.05:0.2750
+[SmallCNN adversarial] clean 0.8954  FGSM 0.0:0.8954  0.01:0.8678  0.02:0.8361  0.05:0.7318  0.1:0.5173  PGD-10 0.03:0.7909  0.05:0.6808
+
+== stretch: bit flips in int8 weights of the deployed student ==
+int8 (per-tensor) accuracy without flips: 0.9099 (105744 weights)
+  1 flips: b0:0.9099/0.9099  b1:0.9099/0.9098  b2:0.9099/0.9098  b3:0.9099/0.9097  b4:0.9099/0.9097  b5:0.9099/0.9098  b6:0.9099/0.9098  b7:0.9100/0.9093   (mean/min)
+ 10 flips: b0:0.9099/0.9098  b1:0.9099/0.9098  b2:0.9100/0.9098  b3:0.9100/0.9093  b4:0.9099/0.9093  b5:0.9095/0.9088  b6:0.9098/0.9092  b7:0.9095/0.9082   (mean/min)
+100 flips: b0:0.9099/0.9098  b1:0.9100/0.9096  b2:0.9101/0.9098  b3:0.9098/0.9083  b4:0.9098/0.9092  b5:0.9093/0.9077  b6:0.9087/0.9063  b7:0.9034/0.9008   (mean/min)
+features.0.weight (   144 w,    1 flips): b0:0.9099  b1:0.9101  b2:0.9101  b3:0.9100  b4:0.9100  b5:0.9094  b6:0.9084  b7:0.9046
+features.3.weight (  4608 w,   46 flips): b0:0.9099  b1:0.9101  b2:0.9099  b3:0.9098  b4:0.9101  b5:0.9095  b6:0.9070  b7:0.8906
+classifier.1.weight (100352 w, 1003 flips): b0:0.9100  b1:0.9099  b2:0.9100  b3:0.9100  b4:0.9096  b5:0.9080  b6:0.9023  b7:0.8576
+classifier.3.weight (   640 w,    6 flips): b0:0.9101  b1:0.9100  b2:0.9099  b3:0.9100  b4:0.9097  b5:0.9086  b6:0.9051  b7:0.8912

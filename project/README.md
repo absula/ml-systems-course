@@ -7,6 +7,7 @@ Abil Sultan, ID 73971. Proposal: [proposal.md](proposal.md).
 | Lab 6: proposal | done | [proposal.md](proposal.md) |
 | Lab 8: data pipeline, trained baseline, `metrics.json` | done | [src/data.py](src/data.py), [src/train_baseline.py](src/train_baseline.py), [models/baseline_mlp.pt](models/baseline_mlp.pt), [metrics.json](metrics.json) |
 | Lab 10: deployed prototype | done | [app.py](app.py), [tests/test_app.py](tests/test_app.py) |
+| Lab 11: hardening (corruption tests, error slices, fix), model card | done | [hardening/README.md](hardening/README.md), [src/harden.py](src/harden.py), [src/robust_input.py](src/robust_input.py), [src/train_hardened.py](src/train_hardened.py), [models/hardened_mlp.pt](models/hardened_mlp.pt), [model card](../lab11/model_card.md) |
 | Optimization study (quantization vs pruning) | planned | |
 
 ## Data pipeline (Lab 4, reused)
@@ -47,3 +48,7 @@ pytest project/tests
 ```
 
 The preprocessor and the model are loaded once at startup. Every record is checked against the Lab 4 schema (all 14 fields present, numeric types and ranges, known category values), and anything else gets a 400 with the reason.
+
+## Hardened model (Lab 11)
+
+Since Lab 11 the prototype (`app.py`) serves `models/hardened_mlp.pt`: the same MLP, retrained with the missing token as its own category and missingness augmentation, behind input canonicalisation. Test F1 0.702 (baseline 0.700). With 50% of the categorical fields missing, F1 is 0.670 (baseline 0.633), and formatting drift (case, whitespace) no longer changes the prediction. See [hardening/README.md](hardening/README.md).

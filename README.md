@@ -24,4 +24,5 @@ Note: `pyarrow` is pinned to 15.0.2 instead of 16.1.0 because `mlflow==2.14.1` r
 - [lab08](lab08/report.md) — manual int8/4/2-bit quantization, dynamic and static PTQ, ONNX export, deployment variants
 - [lab09](lab09/report.md) — benchmark [protocol](lab09/protocol.md), latency percentiles, throughput and thread scaling, roofline, CodeCarbon, PyTorch vs ONNX Runtime
 - [lab10](lab10/report.md) — FastAPI service, pytest + GitHub Actions CI, Locust load test, request logging, drift detection, retraining policy
+- [lab11](lab11/report.md) — corruption robustness, FGSM attack and adversarial training, fairness on Adult with reweighting and per-group thresholds, [model card](lab11/model_card.md), project hardening, bit flips in int8 weights
 - [project](project/README.md) — individual project: income classifier for UCI Adult ([proposal](project/proposal.md))

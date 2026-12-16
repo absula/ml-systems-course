@@ -1,0 +1,5 @@
+model,f1,accuracy,dpd_sex,eod_sex,dpd_race,eod_race
+"project model (uses sex, race)",0.6998,0.8364,0.2761,0.1671,0.2333,0.2343
+"unmitigated (no sex, race inputs)",0.7021,0.8456,0.2329,0.1282,0.1709,0.122
+A: reweighting,0.6955,0.8436,0.1621,0.0639,0.1765,0.0971
+B: per-group thresholds (sex),0.6947,0.8618,0.14,0.0453,0.1535,0.0952

@@ -1,0 +1,57 @@
+inputs without sex/race: 99 (project model: 107)
+
+== reference: project model from Lab 8 (sex and race ARE inputs) ==
+
+[project model (uses sex, race)]  F1 0.6998  acc 0.8364  positive rate 0.3057
+  sex: DPD 0.2761 [0.262, 0.289]   EOD 0.1671 [0.155, 0.180]
+    Female               n= 4857  base 0.114  acc 0.921  pos 0.121  TPR 0.685  FPR 0.049
+    Male                 n= 9796  base 0.301  acc 0.794  pos 0.397  TPR 0.818  FPR 0.216
+  race: DPD 0.2333 [0.188, 0.304]   EOD 0.2343 [0.144, 0.500]
+    Amer-Indian-Eskimo   n=  138  base 0.152  acc 0.906  pos 0.116  TPR 0.571  FPR 0.034
+    Asian-Pac-Islander   n=  461  base 0.275  acc 0.813  pos 0.349  TPR 0.795  FPR 0.180
+    Black                n= 1471  base 0.128  acc 0.903  pos 0.144  TPR 0.686  FPR 0.065
+    Other                n=  128  base 0.109  acc 0.883  pos 0.148  TPR 0.643  FPR 0.088
+    White                n=12455  base 0.253  acc 0.828  pos 0.327  TPR 0.806  FPR 0.164
+
+== unmitigated: same MLP, sex and race removed from the inputs ==
+  trained 17 epochs, best val loss 0.2941
+
+[unmitigated (no sex, race inputs)]  F1 0.7021  acc 0.8456  positive rate 0.2789
+  sex: DPD 0.2329 [0.220, 0.246]   EOD 0.1282 [0.116, 0.140]
+    Female               n= 4857  base 0.114  acc 0.923  pos 0.123  TPR 0.702  FPR 0.049
+    Male                 n= 9796  base 0.301  acc 0.807  pos 0.356  TPR 0.771  FPR 0.177
+  race: DPD 0.1709 [0.143, 0.243]   EOD 0.1220 [0.082, 0.443]
+    Amer-Indian-Eskimo   n=  138  base 0.152  acc 0.877  pos 0.188  TPR 0.714  FPR 0.094
+    Asian-Pac-Islander   n=  461  base 0.275  acc 0.829  pos 0.304  TPR 0.740  FPR 0.138
+    Black                n= 1471  base 0.128  acc 0.906  pos 0.148  TPR 0.707  FPR 0.065
+    Other                n=  128  base 0.109  acc 0.898  pos 0.133  TPR 0.643  FPR 0.070
+    White                n=12455  base 0.253  acc 0.838  pos 0.296  TPR 0.765  FPR 0.137
+
+== mitigation A: reweighting by sex x race (Kamiran & Calders) ==
+  weights: min 0.72, max 4.50 (e.g. Female & >50K up-weighted)
+  trained 20 epochs, best val loss 0.3065
+
+[A: reweighting]  F1 0.6955  acc 0.8436  positive rate 0.2743
+  sex: DPD 0.1621 [0.148, 0.176]   EOD 0.0639 [0.054, 0.081]
+    Female               n= 4857  base 0.114  acc 0.898  pos 0.166  TPR 0.783  FPR 0.087
+    Male                 n= 9796  base 0.301  acc 0.816  pos 0.328  TPR 0.740  FPR 0.151
+  race: DPD 0.1765 [0.132, 0.243]   EOD 0.0971 [0.088, 0.389]
+    Amer-Indian-Eskimo   n=  138  base 0.152  acc 0.906  pos 0.174  TPR 0.762  FPR 0.068
+    Asian-Pac-Islander   n=  461  base 0.275  acc 0.809  pos 0.302  TPR 0.701  FPR 0.150
+    Black                n= 1471  base 0.128  acc 0.891  pos 0.160  TPR 0.697  FPR 0.081
+    Other                n=  128  base 0.109  acc 0.922  pos 0.125  TPR 0.714  FPR 0.053
+    White                n=12455  base 0.253  acc 0.838  pos 0.290  TPR 0.751  FPR 0.133
+
+== mitigation B: per-group thresholds for sex (chosen on validation) ==
+  thresholds: Female 0.36, Male 0.48 (single threshold was 0.35); validation F1 0.6977 vs 0.7172
+
+[B: per-group thresholds (sex)]  F1 0.6947  acc 0.8618  positive rate 0.2134
+  sex: DPD 0.1400 [0.127, 0.153]   EOD 0.0453 [0.038, 0.087]
+    Female               n= 4857  base 0.114  acc 0.924  pos 0.120  TPR 0.694  FPR 0.046
+    Male                 n= 9796  base 0.301  acc 0.831  pos 0.260  TPR 0.650  FPR 0.091
+  race: DPD 0.1535 [0.117, 0.213]   EOD 0.0952 [0.083, 0.469]
+    Amer-Indian-Eskimo   n=  138  base 0.152  acc 0.928  pos 0.123  TPR 0.667  FPR 0.026
+    Asian-Pac-Islander   n=  461  base 0.275  acc 0.816  pos 0.247  TPR 0.614  FPR 0.108
+    Black                n= 1471  base 0.128  acc 0.916  pos 0.113  TPR 0.612  FPR 0.040
+    Other                n=  128  base 0.109  acc 0.922  pos 0.094  TPR 0.571  FPR 0.035
+    White                n=12455  base 0.253  acc 0.856  pos 0.226  TPR 0.662  FPR 0.078

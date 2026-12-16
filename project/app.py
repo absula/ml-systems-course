@@ -6,8 +6,10 @@ Individual project prototype: income classifier as a REST service (Lab 10 milest
 POST /predict  {"record": {"age": 39, "workclass": "State-gov", ...}}   (the 14 raw UCI features)
 GET  /health
 
-The Lab 4 preprocessor (fitted on train only) and the baseline MLP are loaded once at startup.
-Input is checked against the Lab 4 schema (types, ranges, category dictionary) -> 400 on error.
+The hardened model from Lab 11 (missing token as its own category, missingness augmentation) and
+its preprocessor (fitted on train only) are loaded once at startup.
+Categorical values are canonicalised first (whitespace, case, empty -> '?'), then the record is
+checked against the Lab 4 schema (types, ranges, category dictionary) -> 400 on error.
 """
 import json
 import sys
@@ -24,10 +26,12 @@ from pydantic import BaseModel
 
 PROJECT = Path(__file__).resolve().parent
 sys.path.insert(0, str(PROJECT / "src"))
-from data import FEATURES, load_preprocessor, lab4  # noqa: E402
+import joblib  # noqa: E402
+from data import FEATURES, lab4  # noqa: E402
+from robust_input import canonicalize_record  # noqa: E402
 from train_baseline import IncomeMLP  # noqa: E402
 
-MODEL_PATH = PROJECT / "models" / "baseline_mlp.pt"
+MODEL_PATH = PROJECT / "models" / "hardened_mlp.pt"
 
 
 @asynccontextmanager
@@ -38,7 +42,7 @@ async def lifespan(app: FastAPI):
     model.load_state_dict(ckpt["state_dict"])
     app.state.model = model.eval()
     app.state.threshold = ckpt["threshold"]
-    app.state.pre = load_preprocessor()
+    app.state.pre = joblib.load(MODEL_PATH.parent / ckpt["preprocessor_path"])
     yield
 
 
@@ -76,11 +80,12 @@ def health():
 @app.post("/predict")
 def predict(req: Record):
     t0 = time.perf_counter()
+    rec, _ = canonicalize_record(req.record)
     try:
-        validate(req.record)
+        validate(rec)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    row = pd.DataFrame([req.record], columns=FEATURES)
+    row = pd.DataFrame([rec], columns=FEATURES)
     x = torch.from_numpy(app.state.pre.transform(row).astype(np.float32))
     with torch.inference_mode():
         p = float(torch.sigmoid(app.state.model(x))[0])

@@ -54,3 +54,25 @@ def test_missing_field_is_400(client):
     rec = dict(RECORD)
     rec.pop("age")
     assert client.post("/predict", json={"record": rec}).status_code == 400
+
+
+def test_formatting_is_canonicalised(client):
+    """Lab 11 hardening: case and whitespace do not change the prediction."""
+    messy = dict(RECORD, workclass=" state-gov ", sex="MALE", education="bachelors")
+    a = client.post("/predict", json={"record": RECORD}).json()["probability_over_50k"]
+    b = client.post("/predict", json={"record": messy}).json()
+    assert abs(a - b["probability_over_50k"]) < 1e-9
+
+
+def test_missing_categorical_is_accepted(client):
+    """An empty or '?' categorical is treated as missing, not rejected."""
+    for v in ("", "?", None):
+        r = client.post("/predict", json={"record": dict(RECORD, occupation=v)})
+        assert r.status_code == 200
+
+
+def test_missing_marital_status_does_not_push_to_positive(client):
+    """Lab 11 weakness: mode imputation turned a missing marital-status into 'Married'."""
+    p = client.post("/predict", json={"record": RECORD}).json()["probability_over_50k"]
+    q = client.post("/predict", json={"record": dict(RECORD, **{"marital-status": "?"})}).json()
+    assert q["probability_over_50k"] < p + 0.1
